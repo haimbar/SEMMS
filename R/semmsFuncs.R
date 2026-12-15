@@ -612,10 +612,27 @@ addInteractions <- function(Z) {
   }
 }
 
+# Names (in the model data frame) and values of the locked-in fixed effects, i.e. the
+# columns of dat$X other than the intercept (dat$X is assumed to contain one, as
+# readInputFile() builds it). Constant columns are dropped.
+.semms_fixed_cols <- function(dat) {
+  X <- as.matrix(dat$X)
+  nm <- colnames(X)
+  if (is.null(nm)) nm <- paste0("V", seq_len(ncol(X)))
+  keep <- nm != "intercept" & apply(X, 2, function(v) stats::var(v) > 0)
+  if (!any(keep)) return(NULL)
+  out <- X[, keep, drop = FALSE]
+  colnames(out) <- paste0("X_", make.names(nm[keep], unique = TRUE))
+  out
+}
+
 .semms_build_datf <- function(dat, nnt) {
   datf <- data.frame(Y = dat$Y, group = factor(dat$group))
   if (!is.null(dat$random_slope))
     datf[[dat$random_slope_name]] <- dat$random_slope
+  xfix <- .semms_fixed_cols(dat)
+  if (!is.null(xfix))
+    datf <- cbind(datf, as.data.frame(xfix))
   if (length(nnt) > 0) {
     z_sel <- as.data.frame(dat$Z[, nnt, drop = FALSE])
     colnames(z_sel) <- dat$colnamesZ[nnt]
@@ -628,10 +645,10 @@ addInteractions <- function(Z) {
 # REML is only honoured for distribution="N" (lmer); glmer always uses ML.
 .semms_fit_mixed <- function(dat, nnt, re_term, distribution = "N", REML = FALSE) {
   datf       <- .semms_build_datf(dat, nnt)
-  fixed_part <- if (length(nnt) > 0)
-    paste(dat$colnamesZ[nnt], collapse = " + ")
-  else
-    "1"
+  # locked-in fixed effects (columns of dat$X) are always part of the fixed model
+  xfix       <- .semms_fixed_cols(dat)
+  terms      <- c(colnames(xfix), if (length(nnt) > 0) dat$colnamesZ[nnt])
+  fixed_part <- if (length(terms) > 0) paste(terms, collapse = " + ") else "1"
   f <- as.formula(sprintf("Y ~ %s + %s", fixed_part, re_term))
   if (distribution == "N") {
     lme4::lmer(f, data = datf, REML = REML)
@@ -679,12 +696,13 @@ addInteractions <- function(Z) {
 #'
 #' The alternating scheme is:
 #' \enumerate{
-#'   \item Warm-start: fit a null lmer/glmer (intercept-only fixed part) to
+#'   \item Warm-start: fit a null lmer/glmer (fixed part: the intercept and any
+#'         locked-in \code{Xcols} of \code{dat}) to
 #'         initialise the RE offset on the link scale.
 #'   \item Fixed-effects step: run fitSEMMS() on \code{g(Y) - re_offset}
 #'         treating it as Gaussian (distribution = "N").
-#'   \item Random-effects step: refit lmer/glmer conditional on the currently
-#'         selected fixed effects (ML/Laplace); extract the updated RE offset
+#'   \item Random-effects step: refit lmer/glmer conditional on the locked-in
+#'         fixed effects and the currently selected variables (ML/Laplace); extract the updated RE offset
 #'         on the link scale.
 #'   \item Repeat 2-3 until \code{max(|delta re_offset|) < outer_tol}.
 #'   \item Final model: refit with REML = TRUE (Gaussian) or Laplace (P/B).
@@ -746,7 +764,7 @@ fitSEMMSmixed <- function(dat,
 
   re_term <- .semms_build_re_term(random_intercept, random_slope, dat)
 
-  # -- Step 0: warm-start -- null lmer/glmer (intercept-only fixed part) -----
+  # -- Step 0: warm-start -- null lmer/glmer (fixed part: intercept + locked-in X) --
   # Fit a null model to initialise both the RE offset and the working response.
   null_fit <- tryCatch(
     .semms_fit_mixed(dat, nnt = integer(0), re_term,

@@ -72,12 +72,13 @@ existing SEMMS approximation for non-Gaussian fixed-effects models.
 
 The alternating scheme is:
 \enumerate{
-  \item Warm-start: fit a null lmer/glmer (intercept-only fixed part) to
+  \item Warm-start: fit a null lmer/glmer (fixed part: the intercept and any
+        locked-in \code{Xcols} of \code{dat}) to
         initialise the RE offset on the link scale.
   \item Fixed-effects step: run fitSEMMS() on \code{g(Y) - re_offset}
         treating it as Gaussian (distribution = "N").
-  \item Random-effects step: refit lmer/glmer conditional on the currently
-        selected fixed effects (ML/Laplace); extract the updated RE offset
+  \item Random-effects step: refit lmer/glmer conditional on the locked-in
+        fixed effects and the currently selected variables (ML/Laplace); extract the updated RE offset
         on the link scale.
   \item Repeat 2-3 until \code{max(|delta re_offset|) < outer_tol}.
   \item Final model: refit with REML = TRUE (Gaussian) or Laplace (P/B).

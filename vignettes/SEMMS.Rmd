@@ -286,11 +286,11 @@ The algorithm alternates between two steps until convergence:
    a continuous fitted value, $W^*_{ij}$ is continuous for all three families.
 
 2. **Random-effects step.** Refit an `lmer`/`glmer` model conditional on the
-   currently selected fixed effects (ML/Laplace); extract the updated working
+   locked-in fixed effects (`Xcols`) and the currently selected variables (ML/Laplace); extract the updated working
    response for the next iteration.
 
-The loop is warm-started with a null `lmer`/`glmer` (intercept-only fixed
-part) and stops when $\max|\Delta\hat{u}| <$ `outer_tol` (default $10^{-3}$).
+The loop is warm-started with a null `lmer`/`glmer` (fixed part: the
+intercept and any locked-in `Xcols`) and stops when $\max|\Delta\hat{u}| <$ `outer_tol` (default $10^{-3}$).
 A final REML `lmer` (Gaussian) or Laplace `glmer` (Poisson/binomial) with the
 selected predictors is returned as the reported model.
 In practice the loop converges in 2–5 outer iterations.

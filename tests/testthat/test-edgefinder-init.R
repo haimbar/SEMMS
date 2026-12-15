@@ -106,3 +106,26 @@ test_that(".semms_lockedout handles edge cases", {
   expect_equal(SEMMS:::.semms_lockedout(Z, 1:4, 0.7), integer(4))
   expect_equal(SEMMS:::.semms_lockedout(Z, 1, 0.7), c(0L, 1L, 0L, 0L))
 })
+
+# ---- fitSEMMSmixed keeps the locked-in fixed effects (Xcols) in the lmer step ------------
+
+test_that("fitSEMMSmixed includes the locked-in X columns in the mixed model", {
+  skip_on_cran()
+  set.seed(11)
+  G <- 15; n_per <- 8; N <- G * n_per; P <- 40
+  grp <- rep(seq_len(G), each = n_per)
+  xcov <- rnorm(N) + 0.8 * rnorm(G)[grp]            # locked-in covariate, correlated with group
+  Z <- matrix(rnorm(N * P), N, P)
+  y <- 2 * xcov + 1.5 * Z[, 1] - 1.2 * Z[, 2] + rnorm(G)[grp] + rnorm(N)
+  df <- data.frame(y = y, grp = grp, xcov = xcov, Z)
+  f <- tempfile(fileext = ".csv"); write.csv(df, f, row.names = FALSE)
+  dat <- readInputFile(f, sep = ",", ycol = 1, Xcols = 3, Zcols = 4:(3 + P), group_col = 2)
+  fit <- suppressWarnings(fitSEMMSmixed(dat, nn = 3, mincor = 0.7, initWithEdgeFinder = FALSE))
+  fe <- lme4::fixef(fit$lmer_fit)
+  expect_true("X_xcov" %in% names(fe))
+  expect_equal(unname(fe["X_xcov"]), 2 * sd(xcov), tolerance = 0.25)   # X is standardized by readInputFile
+  expect_true(all(c(1, 2) %in% fit$gam.out$nn))
+  # runMixedModel (reporting) uses the same fixed part
+  rm <- runMixedModel(dat, fit$gam.out$nn, fit$re_term)
+  expect_true("X_xcov" %in% names(lme4::fixef(rm$mod)))
+})

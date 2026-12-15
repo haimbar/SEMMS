@@ -1,3 +1,17 @@
+# SEMMS 0.4.4
+
+## Bug fixes
+
+* `fitSEMMSmixed()` and `runMixedModel()`: the locked-in fixed effects (the
+  `Xcols` given to `readInputFile()`) were part of the SEMMS step but were left
+  out of the `lmer`/`glmer` steps, so the estimated random effects absorbed
+  whatever the locked-in covariates explained at the group level, and the
+  reported mixed model lacked them. They are now included in the fixed part of
+  every `lmer`/`glmer` fit (columns named `X_<name>`). Models without `Xcols`
+  are unaffected.
+
+---
+
 # SEMMS 0.4.3
 
 ## Changes
