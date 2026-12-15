@@ -47,9 +47,10 @@ a list with elements: \code{nn} (1-based integer indices of selected
   regression coefficients), \code{s2r} (random-effect variance), \code{s2e}
   (residual variance), \code{gam_nn} (sign, +/-1, of the effect of each
   selected variable), \code{pp} (matrix of posterior probabilities), and
-  \code{lockedOut} (integer vector indicating variables excluded because they
-  are highly correlated with a selected variable; non-zero value = index of
-  the selected variable they are correlated with).
+  \code{lockedOut} (0/1 integer vector flagging variables that were excluded
+  during the iterations because they are highly correlated with a selected
+  variable; use \code{fitSEMMS()}, which replaces it by the index of the
+  selected variable each one is correlated with).
 }
 \description{
 Run the GAM algorithm to select non-null variables

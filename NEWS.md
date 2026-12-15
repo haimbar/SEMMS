@@ -1,3 +1,27 @@
+# SEMMS 0.4.3
+
+## Changes
+
+* `fitSEMMS()`: `gam.out$lockedOut` now has the meaning that the documentation
+  always promised. It is an integer vector with one entry per column of `Z`: 0
+  for selected variables and for variables not tied to a selected variable,
+  otherwise the column number of the selected variable the variable is most
+  highly correlated with (absolute correlation above `mincor` or, with
+  edgefinder, adjacent to it in the edgefinder graph). It was a 0/1 flag, and
+  with edgefinder it also flagged variables linked to the response in the graph
+  but not to any selected variable. It is computed after the fit, identically
+  with and without edgefinder, so `which(lockedOut != 0)` still gives the
+  locked-out variables. The raw 0/1 flag returned by `GAMupdate()` is
+  documented as such.
+* `fitSEMMS()`: `initNN`, `inits$beta` and `inits$discard` are now expressed in
+  the numbering of the original `Z` also when `initWithEdgeFinder = TRUE`
+  (previously `initNN` and `inits$beta` used the reduced matrix, whose size
+  differs from that of `inits$discard`). Variables edgefinder removed from the
+  search have beta 0 and discard -1.
+* Selections are unchanged.
+
+---
+
 # SEMMS 0.4.2
 
 ## Bug fixes

@@ -230,14 +230,15 @@ optionally `group`, `group_name`, `random_slope`, `random_slope_name`.
 | Field | Description |
 |---|---|
 | `gam.out$nn` | 1-based indices of selected predictors (columns of `dat$Z`) |
-| `gam.out$lockedOut` | Integer vector: non-zero at index j means predictor j is correlated with selected predictor `lockedOut[j]` |
+| `gam.out$lockedOut` | Integer vector of length `ncol(dat$Z)`: 0 for selected predictors and for predictors not tied to a selected one; otherwise `lockedOut[j]` is the column of the selected predictor most highly correlated with predictor j (absolute correlation above `mincor`, or adjacent to it in the edgefinder graph) |
 | `gam.out$gam_nn` | Sign (+1/−1) of each selected predictor's effect |
 | `gam.out$pp` | Matrix of posterior probabilities (null / positive / negative) |
 | `gam.out$mu` | Estimated non-null mixture mean |
 | `gam.out$beta` | Mixture regression coefficients |
 | `gam.out$s2r` | Random-effect (non-null) variance estimate |
 | `gam.out$s2e` | Residual (null) variance estimate |
-| `inits$discard` | Index of the correlated variable each predictor was discarded in favour of (−1 = kept) |
+| `initNN` | Columns of `dat$Z` used to start the first iteration (original numbering, also with edgefinder) |
+| `inits$discard` | 0-based index of the correlated variable each predictor was discarded in favour of at initialization (−1 = kept); one entry per column of `dat$Z` |
 | `distribution` | Distribution string supplied by the user |
 | `mincor` | Correlation threshold used |
 

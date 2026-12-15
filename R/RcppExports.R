@@ -32,9 +32,10 @@ initVals <- function(Z, Yr, mincor = 0.7) {
 #'   regression coefficients), \code{s2r} (random-effect variance), \code{s2e}
 #'   (residual variance), \code{gam_nn} (sign, +/-1, of the effect of each
 #'   selected variable), \code{pp} (matrix of posterior probabilities), and
-#'   \code{lockedOut} (integer vector indicating variables excluded because they
-#'   are highly correlated with a selected variable; non-zero value = index of
-#'   the selected variable they are correlated with).
+#'   \code{lockedOut} (0/1 integer vector flagging variables that were excluded
+#'   during the iterations because they are highly correlated with a selected
+#'   variable; use \code{fitSEMMS()}, which replaces it by the index of the
+#'   selected variable each one is correlated with).
 GAMupdate <- function(initidx, initval, Yr, Xr, Z, distr = 'N', randomize = TRUE, mincor = 0.7, maxsteps = 20L, minchange = 1, ptf = TRUE) {
     .Call('_SEMMS_GAMupdate', PACKAGE = 'SEMMS', initidx, initval, Yr, Xr, Z, distr, randomize, mincor, maxsteps, minchange, ptf)
 }

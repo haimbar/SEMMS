@@ -46,12 +46,12 @@ fitSEMMS(
 \item{verbose}{Whether to show progress message to the user. Default=FALSE.}
 }
 \value{
-\item{inits}{The initial values obtained from initVals().}
-\item{initNN}{The column numbers of the putative variables to be included in the model in the first iteration.}
+\item{inits}{The initial values obtained from initVals(): beta (one entry per column of the original Z) and discard (0-based index of the variable each predictor was discarded in favour of, -1 = kept). Entries are 0 and -1 for variables that edgefinder removed from the search.}
+\item{initNN}{The column numbers (in the original Z matrix, also when edgefinder is used) of the putative variables included in the model in the first iteration.}
 \item{gam.out}{The output from the GAMupdate() function, which is a list containing
 nn=the selected variables, mu,beta,s2r,s2e=the parameter estimates of the mixture model,
 gam_nn=the sign (+/-1) of the effect of the non-null variables, pp=a table of posterior probabilities,
-and lockedOut=any variables found to be highly correlated with selected variables.}
+and lockedOut=an integer vector with one entry per column of Z: 0 for selected variables and for variables that are not tied to a selected variable; otherwise the column number of the selected variable with which the variable is most highly correlated (absolute correlation above mincor or, when edgefinder is used, adjacent to it in the edgefinder graph).}
 \item{distribution}{The distribution selected by the user.}
 \item{mincor}{The user's input for mincor above. Used as the correlation lockout threshold in GAMupdate regardless of initWithEdgeFinder.}
 }

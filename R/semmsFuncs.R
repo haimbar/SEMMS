@@ -18,12 +18,12 @@
 #' @param maxst The maximum number of iterations of the algorithm. Default=20.
 #' @param ptf Whether to print output at each iteration to a file called SEMMS.log. Default=FALSE.
 #' @param verbose Whether to show progress message to the user. Default=FALSE.
-#' @return \item{inits}{The initial values obtained from initVals().}
-#' \item{initNN}{The column numbers of the putative variables to be included in the model in the first iteration.}
+#' @return \item{inits}{The initial values obtained from initVals(): beta (one entry per column of the original Z) and discard (0-based index of the variable each predictor was discarded in favour of, -1 = kept). Entries are 0 and -1 for variables that edgefinder removed from the search.}
+#' \item{initNN}{The column numbers (in the original Z matrix, also when edgefinder is used) of the putative variables included in the model in the first iteration.}
 #' \item{gam.out}{The output from the GAMupdate() function, which is a list containing
 #' nn=the selected variables, mu,beta,s2r,s2e=the parameter estimates of the mixture model,
 #' gam_nn=the sign (+/-1) of the effect of the non-null variables, pp=a table of posterior probabilities,
-#' and lockedOut=any variables found to be highly correlated with selected variables.}
+#' and lockedOut=an integer vector with one entry per column of Z: 0 for selected variables and for variables that are not tied to a selected variable; otherwise the column number of the selected variable with which the variable is most highly correlated (absolute correlation above mincor or, when edgefinder is used, adjacent to it in the edgefinder graph).}
 #' \item{distribution}{The distribution selected by the user.}
 #' \item{mincor}{The user's input for mincor above. Used as the correlation lockout threshold in GAMupdate regardless of initWithEdgeFinder.}
 #' @keywords SEMMS Generalized Alternating Maximization algorithm
@@ -108,23 +108,54 @@ fitSEMMS <- function (dat, mincor = 0.7, nn = 5, nnset = NULL, distribution,
                        as.matrix(dat$X), dat$Z, distr = distribution,
                        randomize = rnd, minchange = minchange, mincor = mincor,
                        ptf = ptf, maxsteps = maxst)
+  Zall <- dat$Z      # the matrix that was searched (reduced if edgefinder was used)
+  Aadj <- NULL
   if(initWithEdgeFinder) {
-    A <- effit$AdjMat
-    if (length(gam.out$nn) > 0){
-      gam.out$nn <- Zcols[gam.out$nn]
-      A[1, gam.out$nn+1] <- A[gam.out$nn+1, 1] <- 1
-    }
-    gam.out$lockedOut <- rep(0, dat0$K)
-    lout <- setdiff(which((A + A%*%A)[1,] > 0), 1)
-    gam.out$lockedOut[setdiff(lout-1, gam.out$nn)] <- 1
-    inits$discard <- rep(-1, dat0$K)
+    # Report everything in terms of the columns of the ORIGINAL Z matrix.
+    Zall <- dat0$Z
+    Zcols0 <- Zcols
+    if (length(gam.out$nn) > 0) gam.out$nn <- Zcols0[gam.out$nn]
+    beta0 <- rep(0, dat0$K); beta0[Zcols0] <- inits$beta
+    disc0 <- rep(-1, dat0$K)
+    dsc <- inits$discard
+    disc0[Zcols0] <- ifelse(dsc >= 0, Zcols0[pmax(dsc, 0) + 1] - 1, -1)   # 0-based, as in initVals()
+    inits$beta <- beta0
+    inits$discard <- disc0
+    initNN <- Zcols0[initNN]
+    Aadj <- effit$AdjMat
     gam.out$A <- effit$AdjMat
   }
+  gam.out$lockedOut <- .semms_lockedout(Zall, gam.out$nn, mincor, Aadj)
   if (verbose) {
     cat("Done!\n")
   }
   list(inits = inits, initNN = initNN, gam.out = gam.out,
        distribution = distribution, mincor = mincor)
+}
+
+# For every variable that was not selected, find the selected variable it is most
+# highly correlated with. Returns an integer vector of length ncol(Z): 0 for
+# selected variables and for variables not tied to any selected one, otherwise the
+# column number (in Z) of the selected variable. A variable is tied to a selected
+# one if their absolute correlation exceeds mincor or, when the edgefinder
+# adjacency matrix Aadj (response in row/column 1) is given, if they are adjacent
+# in the edgefinder graph. When several selected variables qualify, the one with
+# the largest absolute correlation is reported.
+.semms_lockedout <- function(Z, nn, mincor, Aadj = NULL) {
+  K <- ncol(Z)
+  out <- integer(K)
+  nn <- sort(unique(nn))
+  others <- setdiff(seq_len(K), nn)
+  if (length(nn) == 0 || length(others) == 0) return(out)
+  C <- abs(suppressWarnings(cor(Z[, others, drop = FALSE], Z[, nn, drop = FALSE])))
+  C[is.na(C)] <- 0
+  ok <- C > mincor
+  if (!is.null(Aadj)) ok <- ok | (as.matrix(Aadj[others + 1, nn + 1, drop = FALSE]) != 0)
+  C[!ok] <- -Inf
+  has <- rowSums(ok) > 0
+  best <- max.col(C, ties.method = "first")
+  out[others[has]] <- nn[best[has]]
+  out
 }
 
 #' Run the linear model using the selected variables
