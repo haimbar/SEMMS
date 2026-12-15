@@ -1,7 +1,7 @@
 Package: SEMMS
 Type: Package
 Title: Variable Selection in Generalized Linear Models via Empirical Bayes
-Version: 0.4.5
+Version: 0.4.6
 Authors@R: c(
     person("Haim", "Bar", email = "haim.bar@uconn.edu",
            role = c("aut", "cre")))

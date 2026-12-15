@@ -41,6 +41,8 @@ To create files which SEMMS can use, please read the documentation of the functi
 
 ## Updates
 
+- Versions 0.4.2 to 0.4.6 are bug-fix releases. `fitSEMMS()` with `initWithEdgeFinder=TRUE` no longer fails or starts from an empty set (0.4.2); `gam.out$lockedOut` now holds, for each locked-out variable, the column of the selected variable it is correlated with, and `initNN` uses the original column numbering (0.4.3); `fitSEMMSmixed()` keeps the locked-in `Xcols` in the mixed-model fits (0.4.4); `plotMDS()` labels the edges with the coefficients of the selected variables and not those of the locked-in columns (0.4.5); `plotFit()` shows the fitted values on the same scale as the observed ones, with the identity line and a calibration line (0.4.6).
+
 - Version 0.4.1 extends `fitSEMMSmixed()` to **Poisson** and **binomial** responses using the proper IRLS (Penalised Quasi-Likelihood) working response of Breslow and Clayton (1993). See the [Mixed-Effects Extension](#mixed-effects-extension) section below for details.
 
 - Version 0.4.0 adds `fitSEMMSmixed()`, an alternating coordinate-ascent extension that supports random intercepts, random slopes, or both, via the `lme4` package, for Gaussian responses. See the [Mixed-Effects Extension](#mixed-effects-extension) section below for details.
@@ -88,9 +90,9 @@ plotFit(fittedGLM)
 ![Figure 1: A network representation of the selected model for the ozone data](./ozonemdscropped.png){ width=50% }
 
 
-![Figure 2: Goodness of fit plots for the fitted model, ozone data](./Greedyresiduals.jpg){ width=80% }
+![Figure 2: Goodness of fit plots for the fitted model, ozone data. Left: fitted values against the observed response, on the same scale on both axes, with the identity line (dashed gray) and the calibration line (red). Right: studentized residuals against the fitted values.](./Greedyresiduals.png){ width=80% }
 
-The model with the variables depicted in Figure 1 fits well, as can be seen in Figure 2, and it explains 83.3% of the variability in the data. The adjusted R<SUP>2</SUP> is 82.5, and the AIC is 187 (Aikake, 1974), compared with 75% and 303, respectively, in (Lee et al., 2006)
+The model with the variables depicted in Figure 1 fits well, as can be seen in Figure 2, and it explains 83.7% of the variability in the data. The adjusted R<SUP>2</SUP> is 82.8, and the AIC is 184 (Aikake, 1974), compared with 75% and 303, respectively, in (Lee et al., 2006)
 
 Notes about the code:
 

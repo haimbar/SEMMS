@@ -1,3 +1,14 @@
+# SEMMS 0.4.6
+
+## Changes
+
+* `plotFit()`: the left panel (fitted vs. observed) now uses the same limits on both
+  axes and shows, besides the identity line (dashed gray), the calibration line, the
+  regression of the fitted values on the observed ones (red). With R^2 < 1 the fitted
+  values are less spread out than the observed ones (sd(fitted) = sqrt(R^2) sd(y)), so
+  the identity line alone made a correct fit look miscalibrated. `ttl` is now used (as
+  the title of the left panel), and the graphics parameters are restored on exit.
+
 # SEMMS 0.4.5
 
 ## Bug fixes

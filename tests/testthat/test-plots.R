@@ -32,3 +32,17 @@ test_that("edge labels work without locked-in X and with interaction-style names
   expect_equal(SEMMS:::.semms_mds_coeflab(dat, nn, g),
                format(unname(coef(g$mod)[dat$colnamesZ[nn]]), digits = 2))
 })
+
+test_that("plotFit draws the calibration line, restores par and works with X locked in", {
+  dat <- mk(TRUE)
+  fit <- fitSEMMS(dat, distribution = "N", nn = 5, mincor = 0.7, initWithEdgeFinder = FALSE)
+  g <- runLinearModel(dat, fit$gam.out$nn, "N")
+  pdf(NULL); on.exit(dev.off())
+  op <- par("mfrow")
+  expect_silent(plotFit(g, ttl = "t"))
+  expect_equal(par("mfrow"), op)
+  # the property the plot is meant to show: sd(fitted)/sd(y) = sqrt(R^2) < 1
+  y <- g$mod$y; fv <- g$mod$fitted.values
+  expect_equal(var(fv) / var(y), 1 - g$mod$deviance / g$mod$null.deviance, tolerance = 1e-8)
+  expect_equal(unname(coef(lm(fv ~ y))[2]), var(fv) / var(y), tolerance = 1e-8)
+})
