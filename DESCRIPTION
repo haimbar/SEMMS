@@ -1,7 +1,7 @@
 Package: SEMMS
 Type: Package
 Title: Variable Selection in Generalized Linear Models via Empirical Bayes
-Version: 0.4.1
+Version: 0.4.2
 Authors@R: c(
     person("Haim", "Bar", email = "haim.bar@uconn.edu",
            role = c("aut", "cre")))
@@ -11,7 +11,7 @@ Imports: Rcpp (>= 1.0.5), lme4
 LinkingTo: Rcpp, RcppArmadillo
 Depends: R (>= 3.6.0), car, MASS, edgefinder
 Remotes: haimbar/edgefinder
-Suggests: knitr, rmarkdown
+Suggests: knitr, rmarkdown, testthat (>= 3.0.0)
 VignetteBuilder: knitr
 Description: Fits a three-component normal mixture model to the coefficients
     in the linear predictor of a GLM (Gaussian, Poisson, or binomial response)

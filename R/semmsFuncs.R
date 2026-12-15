@@ -58,11 +58,17 @@ fitSEMMS <- function (dat, mincor = 0.7, nn = 5, nnset = NULL, distribution,
       Zcols <- sort(union(nnset, Zcols))
       nnset <- which(Zcols %in% nnset)
     } else {
-      if(length(which(effit$AdjMat[1,-1] != 0)) > 0)
-        nnset <- which(effit$AdjMat[1,-1] != 0)
+      # Variables adjacent to the response, as column numbers of the ORIGINAL Z.
+      # dat$Z is about to be reduced to Zcols, so translate them to positions in
+      # the reduced matrix. Response-adjacent variables that are not retained
+      # (members of a cluster other than its center) are represented by their
+      # cluster center. If none is left, fall back to the default initialization.
+      yadj <- which(effit$AdjMat[1,-1] != 0)
+      nnset <- which(Zcols %in% yadj)
+      if (length(nnset) == 0) nnset <- NULL
     }
     dat0 <- dat
-    dat$Z <- dat0$Z[,Zcols]
+    dat$Z <- dat0$Z[,Zcols, drop = FALSE]
     dat$K <- length(Zcols)
     dat$originalZnames <- dat0$originalZnames[Zcols]
     dat$colnamesZ <- dat0$colnamesZ[Zcols]

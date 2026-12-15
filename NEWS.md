@@ -1,3 +1,24 @@
+# SEMMS 0.4.2
+
+## Bug fixes
+
+* `fitSEMMS(initWithEdgeFinder = TRUE)` (also used by `fitSEMMSmixed()`): the
+  starting set built from the variables that edgefinder links to the response
+  was expressed as column numbers of the full `Z` matrix, but `Z` had already
+  been reduced to the cluster centers and unclustered variables. With many
+  correlated predictors this either failed with `subscript out of bounds`, or,
+  more often, silently initialized the wrong columns and returned an empty or
+  incomplete selection. The starting set is now translated to the reduced
+  matrix (a linked variable that is not retained is represented by its cluster
+  center), with a fallback to the default initialization if none is left.
+* `fitSEMMS`: reducing `Z` to a single column no longer drops it to a vector.
+
+## Tests
+
+* Added a testthat regression test for the edgefinder initialization.
+
+---
+
 # SEMMS 0.4.1
 
 ## New features
