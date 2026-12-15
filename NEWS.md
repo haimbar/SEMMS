@@ -12,6 +12,12 @@
   matrix (a linked variable that is not retained is represented by its cluster
   center), with a fallback to the default initialization if none is left.
 * `fitSEMMS`: reducing `Z` to a single column no longer drops it to a vector.
+* Results obtained with `initWithEdgeFinder = TRUE` can change. In the ozone
+  example of the vignette (`mincor = 0.8`, `nn = 15`, edgefinder on) the
+  selected model now has 10 variables (AIC 234.1) instead of 7 (AIC 253.4), and
+  contains the previous 7. The vignette's Figure 3 and regression table for this
+  example were produced before the fix and have not been regenerated. The other
+  vignette examples (edgefinder off, NKI70, AR1SIM) are unchanged.
 
 ## Tests
 
