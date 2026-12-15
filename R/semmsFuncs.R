@@ -303,6 +303,18 @@ mds2D <- function(dist1) {
   list(conf=ctmp)
 }
 
+# Edge labels for plotMDS: the coefficients of the selected variables (in the order of nns),
+# looked up by name, so that the locked-in X columns and the intercept of the fitted model
+# are never used as labels. Returns "" labels if the coefficients cannot be identified.
+.semms_mds_coeflab <- function(dataYXZ, nns, fittedGLM) {
+  cf <- fittedGLM$mod$coefficients
+  zn <- gsub("\\*", "_X_", dataYXZ$colnamesZ[nns], perl = TRUE)
+  bz <- cf[zn]
+  if (anyNA(bz)) bz <- cf[make.names(zn)]
+  if (anyNA(bz) && length(cf) >= length(nns)) bz <- utils::tail(cf, length(nns))
+  if (length(bz) == length(nns) && !anyNA(bz)) format(unname(bz), digits = 2) else rep("", length(nns))
+}
+
 #' Plot the fitted model found by SEMMS as a network.
 #'
 #' Plot a network of the response, Y, and all the variables that were found by SEMMS to be
@@ -344,7 +356,15 @@ plotMDS <- function (dataYXZ, fittedSEMMS, fittedGLM, ttl = "")  {
   plot(mdsdat$conf, axes = F, pch = 19, col = 0, xlab = "",
        ylab = "", cex = 0.6, xlim = c(min(mdsdat$conf[, 1]) - D/5,
                                       max(mdsdat$conf[, 1])), main=ttl)
-  nnspts <- which(rownames(mdsdat$conf) %in% dataYXZ$colnamesZ[nns])
+  # rows of the MDS configuration for the selected variables, in the order of nns
+  nnspts <- match(dataYXZ$colnamesZ[nns], rownames(mdsdat$conf))
+  # widen the left margin of the plot so that long variable names are not clipped
+  lblw <- max(graphics::strwidth(dataYXZ$originalZnames[nns], units = "inches", cex = 0.7))
+  xr <- range(mdsdat$conf[, 1])
+  frac <- min(0.9, 1.05 * lblw / graphics::par("pin")[1])
+  graphics::plot.window(xlim = c(xr[1] - frac * diff(xr) / (1 - frac), xr[2]),
+                        ylim = range(mdsdat$conf[, 2]))
+  coeflab <- .semms_mds_coeflab(dataYXZ, nns, fittedGLM)
   mod <- which(colnames(Zs) %in% dataYXZ$colnamesZ[nns])
   if (!is.null(fittedSEMMS$gam.out$A)) {
     A <- fittedSEMMS$gam.out$A[c(1,1+sset),c(1,1+sset)]
@@ -382,7 +402,7 @@ plotMDS <- function (dataYXZ, fittedSEMMS, fittedGLM, ttl = "")  {
        pos = 2, col = 2, cex = 0.7)
   text((mdsdat$conf[nnspts, 1] + mdsdat$conf[1, 1])/2,
        (mdsdat$conf[nnspts, 2] + mdsdat$conf[1, 2])/2,
-       format(fittedGLM$mod$coefficients[-1], digits = 2), col = 2, cex = 0.7)
+       coeflab, col = 2, cex = 0.7)
 }
 
 

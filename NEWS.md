@@ -1,3 +1,14 @@
+# SEMMS 0.4.5
+
+## Bug fixes
+
+* `plotMDS()`: the edge labels were `fittedGLM$mod$coefficients[-1]`, which also
+  contains the locked-in `Xcols` terms, so with locked-in covariates the labels
+  were the covariate coefficients (and the rest were shifted). The labels are now
+  the coefficients of the selected variables, looked up by name and in the order
+  of `gam.out$nn`, so they are also right when `nn` is not sorted. Long variable
+  names are no longer clipped at the left edge of the plot.
+
 # SEMMS 0.4.4
 
 ## Bug fixes
